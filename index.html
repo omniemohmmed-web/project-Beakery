@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Family Bakery - Premium Artisanal Baking</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=DM+Sans:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'playfair': ['"Playfair Display"', 'serif'],
+                        'cinzel': ['Cinzel', 'serif'],
+                        'dmsans': ['"DM Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            300: '#fcd34d',
+                            500: '#eab308',
+                            700: '#a16207',
+                            900: '#713f12',
+                        },
+                        brown: {
+                            950: '#1c1917',
+                            900: '#292524',
+                        },
+                        cream: {
+                            50: '#fefce8',
+                            100: '#fef9c3',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'DM Sans', sans-serif; background-color: #fefce8; color: #1c1917; overflow-x: hidden; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: #fefce8; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #eab308, #a16207); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(to bottom, #a16207, #713f12); }
+        
+        /* Card hover effects */
+        .product-card { transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); cursor: pointer; }
+        .product-card:hover { transform: translateY(-12px) scale(1.02); box-shadow: 0 30px 60px -15px rgba(0,0,0,0.2); }
+        
+        /* Image zoom */
+        .img-zoom { transition: transform 0.8s ease; }
+        .img-zoom:hover { transform: scale(1.1); }
+        
+        /* Reveal on scroll */
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .reveal-left { opacity: 0; transform: translateX(-50px); transition: all 0.8s ease-out; }
+        .reveal-left.active { opacity: 1; transform: translateX(0); }
+        .reveal-right { opacity: 0; transform: translateX(50px); transition: all 0.8s ease-out; }
+        .reveal-right.active { opacity: 1; transform: translateX(0); }
+        
+        /* Navbar */
+        .navbar { transition: all 0.4s ease; }
+        
+        /* Custom animations */
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
+        @keyframes pulse-gold { 0%, 100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.4); } 50% { box-shadow: 0 0 0 15px rgba(234, 179, 8, 0); } }
+        @keyframes bounce-gold { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+        
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-fade-in-up { animation: fadeInUp 1s ease-out forwards; }
+        .animate-bounce-gold { animation: bounce-gold 2s infinite; }
+        
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 30px 60px -15px rgba(0,0,0,0.4);
+        }
+        .modal-content img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        /* Gallery item */
+        .gallery-item {
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+        .gallery-item:hover::before { opacity: 1; }
+        .gallery-item .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            color: white;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar fixed top-0 w-full z-50 bg-transparent py-6 px-8 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-3xl font-playfair text-cream-50 font-bold">Family <span class="text-gold-500">Bakery</span></div>
+            <div class="hidden md:flex gap-8 items-center">
+                <a href="#home" class="text-cream-50 hover:text-gold-300 font-cinzel tracking-widest transition-colors text-sm uppercase">Home</a>
+                <a href="#about" class="text-cream-50 hover:text-gold-300 font-cinzel tracking-widest transition-colors text-sm uppercase">Our Story</a>
+                <a href="#menu" class="text-cream-50 hover:text-gold-300 font-cinzel tracking-widest transition-colors text-sm uppercase">Menu</a>
+                <a href="#gallery" class="text-cream-50 hover:text-gold-300 font-cinzel tracking-widest transition-colors text-sm uppercase">Gallery</a>
+                <a href="#contact" class="text-cream-50 hover:text-gold-300 font-cinzel tracking-widest transition-colors text-sm uppercase">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative h-[120vh] overflow-hidden flex items-center justify-center bg-brown-950 text-cream-50">
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-brown-950 z-10"></div>
+            <img src="https://static.srpcdigital.com/styles/1037xauto/public/2019/07/20/1562853780022529300.jpg.webp" alt="Family Bakery - The Taste of Love & Dedication" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?auto=format&fit=crop&w=2400&q=80'">
+        </div>
+        
+        <!-- Floating elements -->
+        <div class="absolute top-20 left-10 w-24 h-24 rounded-full bg-gold-500/10 border border-gold-500/30 animate-float"></div>
+        <div class="absolute top-40 right-20 w-16 h-16 rounded-full bg-cream-50/10 border border-cream-50/20 animate-float" style="animation-delay: 1s"></div>
+        <div class="absolute bottom-40 left-20 w-20 h-20 rounded-full bg-gold-300/10 border border-gold-300/30 animate-float" style="animation-delay: 2s"></div>
+        
+        <!-- Content -->
+        <div class="relative z-20 text-center px-6 max-w-5xl">
+            <p class="text-gold-300 uppercase tracking-[0.8em] text-sm mb-6 font-cinzel animate-fade-in-up" style="animation-delay: 0.2s">Master Bakers since 1994</p>
+            <h1 class="text-6xl md:text-8xl lg:text-[10rem] font-playfair italic leading-[0.85] mb-8 animate-fade-in-up" style="animation-delay: 0.4s">
+                The <span class="text-gold-500">Art</span><br>
+                of Baking
+            </h1>
+            <p class="text-xl md:text-2xl max-w-2xl mx-auto opacity-80 mb-12 font-light animate-fade-in-up" style="animation-delay: 0.6s">
+                Where tradition meets artistry, and every loaf tells a story of passion and perfection
+            </p>
+            <a href="#menu" class="relative inline-block overflow-hidden bg-gold-500 text-brown-950 px-14 py-6 text-lg font-semibold uppercase tracking-widest hover:bg-gold-400 transition-all duration-300 animate-bounce-gold" style="animation-delay: 0.8s">
+                Begin the Journey
+            </a>
+        </div>
+    </section>
+
+    <!-- OUR STORY SECTION -->
+    <section id="about" class="py-32 px-6 bg-cream-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                <div class="reveal-left rounded-3xl overflow-hidden shadow-2xl h-80 md:h-96">
+                    <img src="https://cdn-ar-1.alwasat.ly/uploads/articles/2MMN2rGteUs1v2OAcX6d.jpg" class="w-full h-full object-cover img-zoom" alt="Our humble beginnings in the family kitchen" onclick="openModal('https://cdn-ar-1.alwasat.ly/uploads/articles/2MMN2rGteUs1v2OAcX6d.jpg', 'Where It All Began', 'Everything started in a small family kitchen, where our grandmother would bake bread every morning with love and care, teaching us the secrets of fermentation and heat, and that amazing aroma that fills the home')" onerror="this.src='https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1600&q=80'">
+                    <div class="p-4 bg-white/90 text-center">
+                        <h4 class="font-playfair text-xl text-brown-950">Where It All Began</h4>
+                        <p class="text-gold-700 text-sm">The family kitchen that started it all</p>
+                    </div>
+                </div>
+                <div class="reveal-right rounded-3xl overflow-hidden shadow-2xl h-80 md:h-96 md:mt-12">
+                    <img src="https://shamlola.s3.amazonaws.com/Shamlola_Images/7/src/6506a3ccdbf7660782e319a150c88c1f96aa22f3.jpg" class="w-full h-full object-cover img-zoom" alt="Traditional fermentation method used by our grandmother since 1994" onclick="openModal('https://shamlola.s3.amazonaws.com/Shamlola_Images/7/src/6506a3ccdbf7660782e319a150c88c1f96aa22f3.jpg', 'Our Mother Dough', 'We use our heritage mother dough inherited from our grandmother, over 30 years old, giving our bread a unique and distinctive flavor that all our customers seek out')" onerror="this.src='https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1600&q=80'">
+                    <div class="p-4 bg-white/90 text-center">
+                        <h4 class="font-playfair text-xl text-brown-950">Our Mother Dough</h4>
+                        <p class="text-gold-700 text-sm">30 years of experience in every loaf</p>
+                    </div>
+                </div>
+            </div>
+            <div class="max-w-3xl mx-auto text-center">
+                <p class="reveal text-gold-700 uppercase tracking-[0.4em] text-sm mb-4 font-cinzel">Our Heritage</p>
+                <h2 class="reveal text-5xl font-playfair text-brown-950 mb-8">
+                    Crafted with <span class="text-gold-600 italic">Passion</span> Since 1994
+                </h2>
+                <p class="reveal text-xl text-brown-800/80 leading-relaxed font-dmsans">
+                    What started as a small family kitchen has grown into a haven for bread lovers. We still wake up at 3 AM,
+                    we still use our grandmother's starter, and we still believe that great bread takes time.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- BEST SELLERS (BENTO GRID) -->
+    <section id="menu" class="py-32 px-6 bg-white">
+        <div class="max-w-7xl mx-auto mb-16 text-center">
+            <p class="reveal text-gold-700 uppercase tracking-[0.4em] text-sm mb-4 font-cinzel">Curated Selection</p>
+            <h2 class="reveal text-5xl font-playfair text-brown-950">Our Best Sellers</h2>
+        </div>
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 auto-rows-[minmax(300px,auto)]">
+            
+            <!-- Card 1 (Large) -->
+            <div class="reveal bg-white rounded-2xl p-8 shadow-lg shadow-black/5 border border-amber-100 overflow-hidden product-card col-span-1 lg:col-span-2 lg:row-span-2" style="transition-delay: 0.1s" onclick="openModal('https://e7.pngegg.com/pngimages/789/162/png-clipart-loaf-breads-sliced-bread-bakery-loaf-dough-bread-baked-goods-food-thumbnail.png', 'Heritage Sourdough', 'Our signature bread made from our 30-year-old mother dough, giving you a unique tangy and complex flavor with a crispy crust and soft, delicious crumb')">
+                <div class="relative h-48 lg:h-64 overflow-hidden mb-6 rounded-xl">
+                    <img src="https://e7.pngegg.com/pngimages/789/162/png-clipart-loaf-breads-sliced-bread-bakery-loaf-dough-bread-baked-goods-food-thumbnail.png" class="w-full h-full object-contain img-zoom" alt="Heritage Sourdough" onerror="this.src='https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1600&q=80'">
+                </div>
+                <h3 class="text-2xl font-playfair mb-2 text-brown-950">Heritage Sourdough</h3>
+                <p class="text-brown-700 font-dmsans mb-4">Our 30-year-old mother dough creates a complex tangy flavor</p>
+                <div class="flex items-center gap-2 text-gold-600">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <span class="text-sm text-brown-600">(4.9)</span>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="reveal bg-white rounded-2xl p-8 shadow-lg shadow-black/5 border border-amber-100 overflow-hidden product-card" style="transition-delay: 0.2s" onclick="openModal('https://cdn.arabsstock.com/uploads/images/169481/delicious-pizza-pie-baked-with-thumbnail-169481.webp', 'Artisan Pastries', 'A collection of fresh pastries baked every morning, including French croissants, spinach and feta borek, and ten different types of sweet treats')">
+                <div class="relative h-48 overflow-hidden mb-6 rounded-xl">
+                    <img src="https://cdn.arabsstock.com/uploads/images/169481/delicious-pizza-pie-baked-with-thumbnail-169481.webp" class="w-full h-full object-cover img-zoom" alt="Artisan Pastries" onerror="this.src='https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&w=1600&q=80'">
+                </div>
+                <h3 class="text-2xl font-playfair mb-2 text-brown-950">Artisan Pastries</h3>
+                <p class="text-brown-700 font-dmsans mb-4">Freshly baked with premium ingredients every morning</p>
+                <div class="flex items-center gap-2 text-gold-600">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <span class="text-sm text-brown-600">(4.7)</span>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="reveal bg-white rounded-2xl p-8 shadow-lg shadow-black/5 border border-amber-100 overflow-hidden product-card" style="transition-delay: 0.3s" onclick="openModal('https://www.encyclopediacooking.com/assesst/img/cake-recipes-in-arabic-middle-eastern-1-recipe.jpg', 'Velvet Dream Cake', 'A luxurious velvet cake with Belgian chocolate and Madagascar vanilla, covered in smooth cream and decorated with dark chocolate, perfect for happy occasions')">
+                <div class="relative h-48 overflow-hidden mb-6 rounded-xl">
+                    <img src="https://www.encyclopediacooking.com/assesst/img/cake-recipes-in-arabic-middle-eastern-1-recipe.jpg" class="w-full h-full object-cover img-zoom" alt="Velvet Dream Cake" onerror="this.src='https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?auto=format&fit=crop&w=1600&q=80'">
+                </div>
+                <h3 class="text-2xl font-playfair mb-2 text-brown-950">Velvet Dream Cake</h3>
+                <p class="text-brown-700 font-dmsans mb-4">Premium Belgian chocolate & Madagascar vanilla</p>
+                <div class="flex items-center gap-2 text-gold-600">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                    <span class="text-sm text-brown-600">(4.8)</span>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="reveal bg-white rounded-2xl p-8 shadow-lg shadow-black/5 border border-amber-100 overflow-hidden product-card" style="transition-delay: 0.4s" onclick="openModal('https://assets.cairo360.com/app/uploads/2024/11/28/447781760_122149402688208710_841433247273574231_n.jpg', 'Daily Fresh Breads', 'Traditional fresh bread baked every morning, including different types: white bread, whole wheat, herb bread, and whole grain bread, each with its unique texture and flavor')">
+                <div class="relative h-48 overflow-hidden mb-6 rounded-xl">
+                    <img src="https://assets.cairo360.com/app/uploads/2024/11/28/447781760_122149402688208710_841433247273574231_n.jpg" class="w-full h-full object-cover img-zoom" alt="Daily Fresh Breads" onerror="this.src='https://images.unsplash.com/photo-1518013431117-eb1446768585?auto=format&fit=crop&w=1600&q=80'">
+                </div>
+                <h3 class="text-2xl font-playfair mb-2 text-brown-950">Daily Fresh Breads</h3>
+                <p class="text-brown-700 font-dmsans mb-4">Traditional bread baked fresh every single day</p>
+                <div class="flex items-center gap-2 text-gold-600">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <span class="text-sm text-brown-600">(4.5)</span>
+                </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="reveal bg-white rounded-2xl p-8 shadow-lg shadow-black/5 border border-amber-100 overflow-hidden product-card" style="transition-delay: 0.5s" onclick="openModal('https://e7.pngegg.com/pngimages/344/602/png-clipart-cupcake-frosting-icing-pastry-bakery-cake-cream-food-thumbnail.png', 'Sweet Delights', 'A collection of elegant sweets: vanilla cream cupcakes, seasonal tarts, caramel cream, and many other desserts, each piece handmade with love')">
+                <div class="relative h-48 overflow-hidden mb-6 rounded-xl">
+                    <img src="https://e7.pngegg.com/pngimages/344/602/png-clipart-cupcake-frosting-icing-pastry-bakery-cake-cream-food-thumbnail.png" class="w-full h-full object-contain img-zoom" alt="Sweet Delights" onerror="this.src='https://images.unsplash.com/photo-1508736940566-371a22931a81?auto=format&fit=crop&w=1600&q=80'">
+                </div>
+                <h3 class="text-2xl font-playfair mb-2 text-brown-950">Sweet Delights</h3>
+                <p class="text-brown-700 font-dmsans mb-4">Cupcakes, tarts, and handmade sweets made with love</p>
+                <div class="flex items-center gap-2 text-gold-600">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <span class="text-sm text-brown-600">(5.0)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY SECTION -->
+    <section id="gallery" class="py-32 px-6 bg-cream-50">
+        <div class="max-w-7xl mx-auto mb-16 text-center">
+            <p class="reveal text-gold-700 uppercase tracking-[0.4em] text-sm mb-4 font-cinzel">A Feast for the Eyes</p>
+            <h2 class="reveal text-5xl font-playfair text-brown-950">Our Gallery</h2>
+        </div>
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div class="gallery-item reveal h-48" style="transition-delay: 0.1s" onclick="openModal('https://i.pinimg.com/736x/e4/e1/90/e4e190b0a500be2745080ffddf1a9694.jpg', 'Chocolate Cookies', 'Rich chocolate cookies with dark chocolate chunks, made from the finest cocoa, simply melting in your mouth')">
+                <img src="https://i.pinimg.com/736x/e4/e1/90/e4e190b0a500be2745080ffddf1a9694.jpg" class="w-full h-full object-cover rounded-xl shadow-lg img-zoom" alt="Chocolate Cookies" onerror="this.src='https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=800&q=80'">
+                <div class="gallery-caption">
+                    <h4 class="font-playfair text-lg">Chocolate Cookies</h4>
+                    <p class="text-sm opacity-90">Rich & decadent</p>
+                </div>
+            </div>
+            <div class="gallery-item reveal h-48" style="transition-delay: 0.2s" onclick="openModal('https://www.cairo24.com/Upload/libfiles/119/6/621.jpg', 'Fresh Cookies', 'A variety of fresh cookies: chocolate, nuts, vanilla, and coconut, baked fresh daily, perfect with tea or coffee')">
+                <img src="https://www.cairo24.com/Upload/libfiles/119/6/621.jpg" class="w-full h-full object-cover rounded-xl shadow-lg img-zoom" alt="Fresh Cookies" onerror="this.src='https://images.unsplash.com/photo-1586444248902-2f64eddf13cf?auto=format&fit=crop&w=800&q=80'">
+                <div class="gallery-caption">
+                    <h4 class="font-playfair text-lg">Fresh Cookies</h4>
+                    <p class="text-sm opacity-90">Many delicious varieties</p>
+                </div>
+            </div>
+            <div class="gallery-item reveal h-48" style="transition-delay: 0.3s" onclick="openModal('https://img.pikbest.com/png-images/20240603/chocolate-cookies-with-nuts-isolated-on-a-transparent-background_10595743.png!w700wp', 'Nutty Chocolate Cookies', 'Premium cookies with whole nut pieces and dark chocolate, the perfect mix of rich flavor and healthy goodness')">
+                <img src="https://img.pikbest.com/png-images/20240603/chocolate-cookies-with-nuts-isolated-on-a-transparent-background_10595743.png!w700wp" class="w-full h-full object-contain rounded-xl shadow-lg bg-white p-4 img-zoom" alt="Nutty Chocolate Cookies" onerror="this.src='https://images.unsplash.com/photo-1511018556340-d16986a1c194?auto=format&fit=crop&w=800&q=80'">
+                <div class="gallery-caption">
+                    <h4 class="font-playfair text-lg">Nutty Chocolate</h4>
+                    <p class="text-sm opacity-90">Healthy & delicious</p>
+                </div>
+            </div>
+            <div class="gallery-item reveal h-48" style="transition-delay: 0.4s" onclick="openModal('https://cdn-ar-1.alwasat.ly/uploads/articles/2MMN2rGteUs1v2OAcX6d.jpg', 'Our Warm Bakery', 'Inside our warm bakery, where magic happens every morning, the air filled with the aroma of fresh bread and pastries, everything done by our hands and hearts')">
+                <img src="https://cdn-ar-1.alwasat.ly/uploads/articles/2MMN2rGteUs1v2OAcX6d.jpg" class="w-full h-full object-cover rounded-xl shadow-lg img-zoom" alt="Our Warm Bakery" onerror="this.src='https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=800&q=80'">
+                <div class="gallery-caption">
+                    <h4 class="font-playfair text-lg">Our Warm Bakery</h4>
+                    <p class="text-sm opacity-90">Where magic happens</p>
+                </div>
+            </div>
+            <div class="gallery-item reveal h-48" style="transition-delay: 0.5s" onclick="openModal('https://www.encyclopediacooking.com/assesst/img/cake-recipes-in-arabic-middle-eastern-1-recipe.jpg', 'Celebration Cake', 'A large luxurious cake for celebrations, customizable in different shapes and flavors, perfect for birthdays, weddings, and happy occasions')">
+                <img src="https://www.encyclopediacooking.com/assesst/img/cake-recipes-in-arabic-middle-eastern-1-recipe.jpg" class="w-full h-full object-cover rounded-xl shadow-lg img-zoom" alt="Celebration Cake" onerror="this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80'">
+                <div class="gallery-caption">
+                    <h4 class="font-playfair text-lg">Celebration Cake</h4>
+                    <p class="text-sm opacity-90">For life's sweet moments</p>
+                </div>
+            </div>
+            <div class="gallery-item reveal h-48" style="transition-delay: 0.6s" onclick="openModal('https://assets.cairo360.com/app/uploads/2024/11/28/447781760_122149402688208710_841433247273574231_n.jpg', 'Fresh Bread Collection', 'A complete collection of different bread types: white, whole wheat, seeded, and onion & garlic bread, fresh every day')">
+                <img src="https://assets.cairo360.com/app/uploads/2024/11/28/447781760_122149402688208710_841433247273574231_n.jpg" class="w-full h-full object-cover rounded-xl shadow-lg img-zoom" alt="Fresh Bread Collection" onerror="this.src='https://images.unsplash.com/photo-1558401391-7899b4bd5bbf?auto=format&fit=crop&w=800&q=80'">
+                <div class="gallery-caption">
+                    <h4 class="font-playfair text-lg">Bread Collection</h4>
+                    <p class="text-sm opacity-90">Fresh every morning</p>
+                </div>
+            </div>
+            <div class="gallery-item reveal h-48" style="transition-delay: 0.7s" onclick="openModal('https://shamlola.s3.amazonaws.com/Shamlola_Images/7/src/6506a3ccdbf7660782e319a150c88c1f96aa22f3.jpg', 'Dough & Fermentation', 'The important fermentation stage in bread making, the dough is left to ferment to reach perfect maturity, giving us bread with a crispy crust and soft, delicious inside')">
+                <img src="https://shamlola.s3.amazonaws.com/Shamlola_Images/7/src/6506a3ccdbf7660782e319a150c88c1f96aa22f3.jpg" class="w-full h-full object-cover rounded-xl shadow-lg img-zoom" alt="Dough & Fermentation" onerror="this.src='https://images.unsplash.com/photo-1563729784474-d77dbb933a9d?auto=format&fit=crop&w=800&q=80'">
+                <div class="gallery-caption">
+                    <h4 class="font-playfair text-lg">Slow Fermentation</h4>
+                    <p class="text-sm opacity-90">The secret to great bread</p>
+                </div>
+            </div>
+            <div class="gallery-item reveal h-48" style="transition-delay: 0.8s" onclick="openModal('https://cdn.arabsstock.com/uploads/images/169481/delicious-pizza-pie-baked-with-thumbnail-169481.webp', 'Artisan Pizza', 'Handmade pizza with fresh dough and local fresh ingredients, authentic mozzarella cheese, and many toppings to choose from')">
+                <img src="https://cdn.arabsstock.com/uploads/images/169481/delicious-pizza-pie-baked-with-thumbnail-169481.webp" class="w-full h-full object-cover rounded-xl shadow-lg img-zoom" alt="Artisan Pizza" onerror="this.src='https://images.unsplash.com/photo-1481937384297-ec2f628e8243?auto=format&fit=crop&w=800&q=80'">
+                <div class="gallery-caption">
+                    <h4 class="font-playfair text-lg">Artisan Pizza</h4>
+                    <p class="text-sm opacity-90">Handcrafted perfection</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="contact" class="bg-brown-950 text-cream-50 py-20 px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div class="reveal">
+                <h2 class="text-4xl font-playfair mb-6">Family <span class="text-gold-500">Bakery</span></h2>
+                <p class="text-cream-50/70 mb-6 font-dmsans">Elevating the art of baking to a luxury experience. Every grain matters.</p>
+                <div class="flex gap-4 text-2xl">
+                    <i class="fab fa-instagram hover:text-gold-500 transition-colors cursor-pointer"></i>
+                    <i class="fab fa-facebook hover:text-gold-500 transition-colors cursor-pointer"></i>
+                    <i class="fab fa-twitter hover:text-gold-500 transition-colors cursor-pointer"></i>
+                </div>
+            </div>
+            <div class="reveal" style="transition-delay: 0.2s">
+                <h4 class="text-gold-500 font-cinzel uppercase tracking-widest mb-6">Quick Links</h4>
+                <ul class="space-y-3 font-dmsans text-cream-50/70">
+                    <li class="hover:text-gold-300 cursor-pointer transition-colors">Our Story</li>
+                    <li class="hover:text-gold-300 cursor-pointer transition-colors">Menu</li>
+                    <li class="hover:text-gold-300 cursor-pointer transition-colors">Gallery</li>
+                    <li class="hover:text-gold-300 cursor-pointer transition-colors">Contact</li>
+                </ul>
+            </div>
+            <div class="reveal" style="transition-delay: 0.4s">
+                <h4 class="text-gold-500 font-cinzel uppercase tracking-widest mb-6">Find Us</h4>
+                <div class="space-y-3 font-dmsans text-cream-50/70">
+                    <p><i class="fas fa-map-marker-alt mr-3 text-gold-500"></i>123 Baker Avenue, Beverly Hills</p>
+                    <p><i class="fas fa-phone-alt mr-3 text-gold-500"></i>(555) 888-0000</p>
+                    <p><i class="fas fa-envelope mr-3 text-gold-500"></i>excellence@familybakery.com</p>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-16 pt-8 border-t border-white/10 text-center text-cream-50/50 text-sm">
+            &copy; 2026 Family Bakery. Portfolio Project. Made with <span class="text-gold-500">♥</span>
+        </div>
+    </footer>
+
+    <!-- MODAL -->
+    <div id="modal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button onclick="closeModal(event)" class="absolute top-4 right-4 z-10 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center text-brown-950 hover:bg-gold-500 hover:text-white transition-all shadow-lg">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <img id="modal-img" src="" alt="">
+            <div class="p-6">
+                <h3 id="modal-title" class="text-2xl font-playfair text-brown-950 mb-3"></h3>
+                <p id="modal-desc" class="text-brown-700 leading-relaxed font-dmsans"></p>
+                <button class="mt-6 w-full bg-gold-500 text-brown-950 py-3 rounded-xl font-semibold hover:bg-gold-600 transition-colors">
+                    Order Now <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Scroll reveal animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+            
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.15, rootMargin: '0px 0px -100px 0px' });
+            
+            reveals.forEach(reveal => revealObserver.observe(reveal));
+            
+            // Navbar scroll effect
+            const navbar = document.querySelector('.navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 100) {
+                    navbar.style.backgroundColor = 'rgba(28, 25, 23, 0.95)';
+                    navbar.style.padding = '1rem 2rem';
+                    navbar.style.boxShadow = '0 4px 20px rgba(0,0,0,0.1)';
+                } else {
+                    navbar.style.backgroundColor = 'transparent';
+                    navbar.style.padding = '1.5rem 2rem';
+                    navbar.style.boxShadow = 'none';
+                }
+            });
+            
+            // Smooth scroll
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+        });
+        
+        // Modal functions
+        function openModal(imgSrc, title, description) {
+            document.getElementById('modal-img').src = imgSrc;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = description;
+            document.getElementById('modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(event) {
+            if (event.target === document.getElementById('modal') || event.target.closest('button')) {
+                document.getElementById('modal').classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+        
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal({ target: document.getElementById('modal') });
+            }
+        });
+    </script>
+</body>
+</html>
